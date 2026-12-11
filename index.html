@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>憂患防衛戰｜孟子《生於憂患，死於安樂》卡牌對戰</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 古風字體：Noto Serif TC (宋體) 與 Ma Shan Zheng (書法毛筆體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        calligraphy: ['"Ma Shan Zheng"', 'cursive', 'serif'],
+                    },
+                    colors: {
+                        paper: '#f4efe6',
+                        paperDark: '#e6decb',
+                        ink: '#1c1917',
+                        inkLight: '#44403c',
+                        cinnabar: '#b91c1c',
+                        cinnabarDark: '#7f1d1d',
+                        bronze: '#b45309',
+                        bronzeLight: '#d97706',
+                        jade: '#065f46',
+                        jadeLight: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂古風水墨與卡牌動畫樣式 */
+        body {
+            background-color: #f4efe6;
+            color: #1c1917;
+            font-family: 'Noto Serif TC', serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 宣紙纖維紋理背景 */
+        .bg-xuan-paper {
+            background-color: #f4efe6;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(180, 83, 9, 0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(28, 25, 23, 0.05) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(28, 25, 23, 0.015) 0px, rgba(28, 25, 23, 0.015) 1px, transparent 1px, transparent 6px);
+        }
+
+        /* 捲軸與框線裝飾 */
+        .ancient-border {
+            border: 2px solid #44403c;
+            box-shadow: inset 0 0 0 3px #f4efe6, inset 0 0 0 4px #b45309, 0 8px 20px -4px rgba(28, 25, 23, 0.25);
+        }
+
+        .card-border {
+            border: 1.5px solid #57534e;
+            box-shadow: 0 4px 10px rgba(28, 25, 23, 0.15), inset 0 0 12px rgba(217, 119, 6, 0.08);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card-border:hover:not(:disabled) {
+            transform: translateY(-6px) scale(1.015);
+            border-color: #b91c1c;
+            box-shadow: 0 12px 24px -4px rgba(185, 28, 28, 0.28), inset 0 0 15px rgba(217, 119, 6, 0.15);
+            z-index: 20;
+        }
+
+        .card-border:active:not(:disabled) {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* 特殊功能卡發光特效 */
+        .special-card-glow {
+            border: 2px solid #d97706;
+            background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+            transition: all 0.2s ease;
+        }
+        .special-card-glow:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.45);
+            border-color: #b91c1c;
+        }
+
+        /* 城池受擊震動動畫 */
+        @keyframes shakeHard {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-10px) rotate(-1deg); }
+            30% { transform: translateX(10px) rotate(1deg); }
+            45% { transform: translateX(-8px); }
+            60% { transform: translateX(8px); }
+            75% { transform: translateX(-4px); }
+        }
+        .animate-shake {
+            animation: shakeHard 0.5s ease-in-out;
+        }
+
+        /* 傷害與治療跳字動畫 */
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translateY(15px) scale(0.7); }
+            20% { opacity: 1; transform: translateY(-5px) scale(1.2); }
+            80% { opacity: 1; transform: translateY(-30px) scale(1); }
+            100% { opacity: 0; transform: translateY(-45px) scale(0.9); }
+        }
+        .floating-number {
+            animation: floatUpFade 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* 危機事件卡翻牌進場 */
+        @keyframes cardFlipIn {
+            0% { opacity: 0; transform: perspective(800px) rotateY(-45deg) scale(0.94); }
+            100% { opacity: 1; transform: perspective(800px) rotateY(0deg) scale(1); }
+        }
+        .animate-card-in {
+            animation: cardFlipIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 印章樣式 */
+        .seal-stamp {
+            border: 2px solid #b91c1c;
+            color: #b91c1c;
+            font-family: 'Ma Shan Zheng', serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-3deg);
+            box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.3);
+        }
+
+        /* 自訂捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e6decb;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #78716c;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #44403c;
+        }
+    </style>
+</head>
+<body class="bg-xuan-paper min-h-screen flex flex-col justify-between selection:bg-cinnabar selection:text-white">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="w-full bg-ink text-paper px-4 py-2.5 shadow-md border-b-2 border-bronze z-30 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-cinnabar border border-amber-300 flex items-center justify-center font-calligraphy text-2xl text-amber-100 shadow-inner">
+                孟
+            </div>
+            <div>
+                <h1 class="font-calligraphy text-2xl sm:text-3xl tracking-wider text-amber-100 leading-none">憂患防衛戰</h1>
+                <p class="text-[11px] sm:text-xs text-stone-300 tracking-widest">《孟子·生於憂患，死於安樂》策論對決</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 回合指示器 (對戰時顯示) -->
+            <div id="turn-badge" class="hidden px-3 py-1 rounded-full bg-stone-800 border border-amber-500/50 text-xs sm:text-sm font-bold text-amber-300">
+                第 <span id="round-num">1</span> 回合
+            </div>
+
+            <!-- 課文錦囊與規則按鈕 -->
+            <button onclick="openModal('guide-modal')" class="px-3 py-1.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                <span>📜</span>
+                <span>課文錦囊與規則</span>
+            </button>
+
+            <!-- 音效開關按鈕 -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2 rounded bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-600 text-sm transition cursor-pointer" title="切換古風音效">
+                🔊
+            </button>
+
+            <!-- 返回主選單按鈕 -->
+            <button id="home-btn" onclick="confirmReturnHome()" class="hidden px-2.5 py-1.5 rounded bg-cinnabarDark hover:bg-cinnabar text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                撤軍
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== 1. 主選單畫面 ==================== -->
+    <main id="start-screen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 max-w-4xl mx-auto w-full">
+        <div class="ancient-border bg-[#faf6ee] rounded-xl p-6 sm:p-10 w-full text-center relative overflow-hidden">
+            <!-- 背景水墨裝飾字 -->
+            <div class="absolute -right-6 -bottom-10 font-calligraphy text-[140px] sm:text-[200px] text-stone-900/[0.04] pointer-events-none select-none">
+                憂患
+            </div>
+
+            <div class="seal-stamp px-3 py-1 text-sm sm:text-base font-bold mb-3 rounded-sm">
+                國中國文・經典策論試煉
+            </div>
+
+            <h2 class="font-calligraphy text-5xl sm:text-7xl text-ink tracking-widest mb-3 drop-shadow-sm">
+                憂患防衛戰
+            </h2>
+            <p class="text-base sm:text-xl font-bold text-cinnabar mb-4 tracking-wide">
+                「天將降大任於是人也，必先苦其心志，勞其筋骨……」
+            </p>
+            <p class="text-sm sm:text-base text-inkLight max-w-2xl mx-auto leading-relaxed mb-8">
+                城池危急！面對接踵而來的「逆境試煉」與「字詞考驗」，執起你的竹簡錦囊，運用《生於憂患，死於安樂》的智慧與「法家拂士」策卡，抵禦安逸反噬、攻破敵方城池！
+            </p>
+
+            <!-- 模式選擇卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto mb-6">
+                <!-- 單人模式 -->
+                <button onclick="startGame('ai')" class="group relative bg-paper hover:bg-amber-50 border-2 border-ink hover:border-cinnabar rounded-xl p-5 text-left transition-all shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-3xl">⚔️</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-ink text-amber-200">單人試煉</span>
+                        </div>
+                        <h3 class="text-xl font-black text-ink group-hover:text-cinnabar transition">挑戰孟子心魔 (人機對戰)</h3>
+                        <p class="text-xs sm:text-sm text-inkLight mt-2 leading-relaxed">
+                            與智能書靈「安樂侯」對決，考驗你對六賢典故、通同字與文意的掌握度，適合自主複習闖關。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-300 flex items-center justify-between text-xs font-bold text-bronze">
+                        <span>初始城防 100 HP</span>
+                        <span class="group-hover:translate-x-1 transition-transform">點擊出征 →</span>
+                    </div>
+                </button>
+
+                <!-- 雙人同機模式 -->
+                <button onclick="startGame('pvp')" class="group relative bg-paper hover:bg-amber-50 border-2 border-ink hover:border-cinnabar rounded-xl p-5 text-left transition-all shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-3xl">👥</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cinnabar text-white">雙人同機</span>
+                        </div>
+                        <h3 class="text-xl font-black text-ink group-hover:text-cinnabar transition">雙雄論劍 (同機輪流對決)</h3>
+                        <p class="text-xs sm:text-sm text-inkLight mt-2 leading-relaxed">
+                            兩位同學共用一台裝置輪流接招！內建防偷看過場帷幕，比拚誰才是真正的「天將降大任之才」。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-300 flex items-center justify-between text-xs font-bold text-cinnabar">
+                        <span>Pass & Play 輪戰</span>
+                        <span class="group-hover:translate-x-1 transition-transform">點擊開戰 →</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 底部快速預覽說明 -->
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-stone-600 pt-2">
+                <span class="flex items-center gap-1">📚 內建 28 道會考級課文題庫</span>
+                <span>•</span>
+                <span class="flex items-center gap-1">🃏 4 大古文策略功能卡</span>
+                <span>•</span>
+                <span class="flex items-center gap-1">📖 即時解析與錯題複習</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 2. 主戰場對戰畫面 ==================== -->
+    <section id="battle-screen" class="hidden flex-1 flex flex-col justify-between max-w-5xl mx-auto w-full p-2.5 sm:p-4 gap-2 sm:gap-3">
+        
+        <!-- 【上方】對手 / 非當前回合方 城池狀態欄 -->
+        <div id="top-castle-box" class="relative bg-[#ece5d5] border-2 border-stone-700 rounded-xl p-2.5 sm:p-3.5 shadow-sm transition-all">
+            <!-- 浮動傷害數字容器 -->
+            <div id="top-float-container" class="absolute inset-0 flex items-center justify-center pointer-events-none z-30"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div id="top-avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-stone-800 border-2 border-stone-600 flex items-center justify-center text-xl sm:text-2xl shadow">
+                        🏯
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="top-name" class="font-black text-base sm:text-lg text-ink">安樂侯 (AI書靈)</span>
+                            <span id="top-role-tag" class="px-2 py-0.5 text-[11px] font-bold bg-stone-700 text-amber-200 rounded">守方</span>
+                        </div>
+                        <!-- 狀態徽章列 -->
+                        <div id="top-buffs" class="flex flex-wrap items-center gap-1.5 mt-1 min-h-[20px]">
+                            <span class="text-[11px] text-stone-500">無特殊狀態</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 血量與護盾條 -->
+                <div class="flex-1 min-w-[180px] max-w-xs ml-auto">
+                    <div class="flex justify-between items-end text-xs font-bold mb-1">
+                        <span class="text-ink">城防耐久</span>
+                        <div class="flex items-center gap-2">
+                            <span id="top-shield-badge" class="hidden px-1.5 py-0.2 bg-sky-700 text-white rounded text-[11px]">🛡️ 護盾 <span id="top-shield">0</span></span>
+                            <span class="text-cinnabar font-black text-sm"><span id="top-hp">100</span> / 100</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3.5 bg-stone-300 rounded-full overflow-hidden border border-stone-500 p-0.5">
+                        <div id="top-hp-bar" class="h-full bg-gradient-to-r from-red-800 to-cinnabar rounded-full transition-all duration-500" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【中央】危機事件戰場區 (題目卡 + 戰鬥訊息) -->
+        <div class="flex-1 flex flex-col justify-center items-center my-1">
+            <div id="event-card" class="ancient-border bg-[#fbf8f1] rounded-xl p-4 sm:p-6 w-full max-w-3xl relative">
+                <!-- 頂部標籤列：題目分類 & 回合提示 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-stone-300">
+                    <div class="flex items-center gap-2">
+                        <span class="seal-stamp px-2 py-0.5 text-xs font-bold rounded-sm">危機事件</span>
+                        <span id="q-category" class="px-2.5 py-0.5 rounded bg-amber-900/10 text-bronze font-bold text-xs sm:text-sm border border-amber-800/20">
+                            字義辨析
+                        </span>
+                    </div>
+                    <div id="turn-instruction" class="text-xs sm:text-sm font-bold text-cinnabar">
+                        請選擇下方「錦囊答題卡」迎戰！
+                    </div>
+                </div>
+
+                <!-- 題幹區 -->
+                <div class="min-h-[76px] sm:min-h-[90px] flex flex-col justify-center">
+                    <p id="q-text" class="text-base sm:text-xl font-bold text-ink leading-relaxed tracking-wide">
+                        題目載入中……
+                    </p>
+                </div>
+
+                <!-- 戰鬥結算與課文解析橫幅 (作答後顯示) -->
+                <div id="feedback-box" class="hidden mt-4 p-3.5 rounded-lg border-l-4 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-black text-sm sm:text-base flex items-center gap-1.5"></h4>
+                            <p id="feedback-explain" class="text-xs sm:text-sm text-ink mt-1 leading-relaxed"></p>
+                        </div>
+                        <button id="next-turn-btn" onclick="proceedNextTurn()" class="shrink-0 px-5 py-2.5 rounded-lg bg-ink hover:bg-stone-800 text-amber-200 font-bold text-xs sm:text-sm shadow cursor-pointer transition">
+                            下一回合 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 【下方】當前回合行動方 城池狀態與手牌操作區 -->
+        <div id="bottom-castle-box" class="relative bg-[#ece5d5] border-2 border-ink rounded-xl p-2.5 sm:p-3.5 shadow-md transition-all">
+            <!-- 浮動傷害數字容器 -->
+            <div id="bottom-float-container" class="absolute inset-0 flex items-center justify-center pointer-events-none z-30"></div>
+
+            <!-- 玩家狀態列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-stone-300">
+                <div class="flex items-center gap-2.5">
+                    <div id="bottom-avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-cinnabarDark border-2 border-amber-400 flex items-center justify-center text-xl sm:text-2xl text-white shadow">
+                        🛡️
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="bottom-name" class="font-black text-base sm:text-lg text-ink">天選試煉者 (玩家一)</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold bg-cinnabar text-white rounded animate-pulse">當前回合</span>
+                            <span id="combo-badge" class="hidden px-2 py-0.5 text-xs font-black bg-amber-600 text-white rounded-full shadow-sm">
+                                🔥 連擊 ×<span id="combo-count">0</span>
+                            </span>
+                        </div>
+                        <div id="bottom-buffs" class="flex flex-wrap items-center gap-1.5 mt-1 min-h-[20px]">
+                            <span class="text-[11px] text-stone-500">無特殊狀態</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 血量與護盾條 -->
+                <div class="flex-1 min-w-[180px] max-w-xs ml-auto">
+                    <div class="flex justify-between items-end text-xs font-bold mb-1">
+                        <span class="text-ink">城防耐久</span>
+                        <div class="flex items-center gap-2">
+                            <span id="bottom-shield-badge" class="hidden px-1.5 py-0.2 bg-sky-700 text-white rounded text-[11px]">🛡️ 護盾 <span id="bottom-shield">0</span></span>
+                            <span class="text-jade font-black text-sm"><span id="bottom-hp">100</span> / 100</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3.5 bg-stone-300 rounded-full overflow-hidden border border-stone-500 p-0.5">
+                        <div id="bottom-hp-bar" class="h-full bg-gradient-to-r from-emerald-800 to-jadeLight rounded-full transition-all duration-500" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 特殊功能卡區 (策論錦囊) -->
+            <div class="mb-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-bronze flex items-center gap-1">
+                        <span>✨ 策論功能卡</span>
+                        <span class="text-[11px] font-normal text-stone-600">(答題前可先點擊發動，每 2 回合或連擊自動補充)</span>
+                    </span>
+                    <span id="special-card-count" class="text-[11px] font-bold text-stone-600">持有 0/3 張</span>
+                </div>
+                <div id="special-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2 min-h-[54px]">
+                    <!-- 動態生成特殊功能卡 -->
+                </div>
+            </div>
+
+            <!-- 4 張錦囊答題卡 (選項 A, B, C, D) -->
+            <div>
+                <div class="text-xs font-bold text-ink mb-1.5 flex flex-wrap items-center justify-between gap-1">
+                    <span>🎋 錦囊答題卡 (點擊出牌破陣)</span>
+                    <span id="scramble-warning" class="hidden text-cinnabar font-bold animate-pulse">⚠️ 受到「行拂亂其所為」干擾，竹簡順序已打亂！</span>
+                </div>
+                <div id="answer-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <!-- 動態生成 4 張答題卡 -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. 雙人模式防偷看過場遮罩 ==================== -->
+    <div id="pass-device-overlay" class="hidden fixed inset-0 bg-ink/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="ancient-border bg-paper rounded-xl p-8 max-w-md w-full text-center">
+            <div class="text-5xl mb-4">🔄</div>
+            <div class="seal-stamp px-3 py-1 text-sm font-bold mb-2">攻守交換</div>
+            <h3 id="pass-target-title" class="font-calligraphy text-4xl text-ink mb-3">請交給玩家二</h3>
+            <p class="text-sm text-inkLight mb-6 leading-relaxed">
+                為避免策論功能卡機密外洩，請將裝置交給下一位挑戰者。<br>準備好迎接新的「危機事件」了嗎？
+            </p>
+            <button onclick="confirmPassDevice()" class="w-full py-3.5 rounded-lg bg-cinnabar hover:bg-cinnabarDark text-white font-bold text-lg shadow-lg transition cursor-pointer">
+                我已接手，展開竹簡！
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 結算畫面 ==================== -->
+    <section id="result-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-6 max-w-4xl mx-auto w-full">
+        <div class="ancient-border bg-[#fbf8f1] rounded-xl p-6 sm:p-8 w-full">
+            <div class="text-center border-b-2 border-stone-300 pb-6 mb-6">
+                <div id="result-seal" class="seal-stamp px-4 py-1 text-base font-bold mb-3">戰役終局</div>
+                <h2 id="result-title" class="font-calligraphy text-4xl sm:text-6xl text-ink mb-2">天將降大任之才</h2>
+                <p id="result-subtitle" class="text-sm sm:text-base text-inkLight font-semibold"></p>
+            </div>
+
+            <!-- 戰績數據統計 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="bg-paper border border-stone-300 rounded-lg p-3 text-center">
+                    <div class="text-xs text-stone-500 font-bold">總經歷回合</div>
+                    <div id="stat-rounds" class="text-2xl font-black text-ink mt-1">0</div>
+                </div>
+                <div class="bg-paper border border-stone-300 rounded-lg p-3 text-center">
+                    <div class="text-xs text-stone-500 font-bold">玩家一答對率</div>
+                    <div id="stat-p1-acc" class="text-2xl font-black text-jade mt-1">0%</div>
+                </div>
+                <div class="bg-paper border border-stone-300 rounded-lg p-3 text-center">
+                    <div id="stat-p2-label" class="text-xs text-stone-500 font-bold">對手答對率</div>
+                    <div id="stat-p2-acc" class="text-2xl font-black text-cinnabar mt-1">0%</div>
+                </div>
+                <div class="bg-paper border border-stone-300 rounded-lg p-3 text-center">
+                    <div class="text-xs text-stone-500 font-bold">最高憂患連擊</div>
+                    <div id="stat-max-combo" class="text-2xl font-black text-bronze mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- 本局錯題複習區 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-base sm:text-lg text-ink mb-3 flex items-center gap-2">
+                    <span>📖</span>
+                    <span>本局錯題策論複習（困於心，衡於慮，而後作）</span>
+                </h3>
+                <div id="wrong-questions-list" class="max-h-60 overflow-y-auto space-y-2.5 pr-1">
+                    <!-- 動態生成錯題解析 -->
+                </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartCurrentMode()" class="px-8 py-3 rounded-lg bg-cinnabar hover:bg-cinnabarDark text-white font-bold text-base shadow-md transition cursor-pointer">
+                    ⚔️ 再戰一局
+                </button>
+                <button onclick="returnToMenu()" class="px-8 py-3 rounded-lg bg-ink hover:bg-stone-800 text-amber-200 font-bold text-base shadow-md transition cursor-pointer">
+                    🏯 返回主選單
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. 課文錦囊與遊戲規則彈窗 ==================== -->
+    <div id="guide-modal" class="hidden fixed inset-0 bg-ink/80 z-50 flex items-center justify-center p-3 sm:p-6 backdrop-blur-xs">
+        <div class="ancient-border bg-paper rounded-xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- 彈窗標題與分頁 -->
+            <div class="bg-ink text-paper px-5 py-3.5 flex items-center justify-between border-b border-bronze">
+                <div class="flex items-center gap-3">
+                    <span class="font-calligraphy text-2xl text-amber-200">📜 戰前策論錦囊</span>
+                </div>
+                <button onclick="closeModal('guide-modal')" class="text-stone-300 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <!-- 分頁切換標籤 -->
+            <div class="flex border-b border-stone-300 bg-paperDark">
+                <button id="tab-btn-rules" onclick="switchGuideTab('rules')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-cinnabar text-cinnabar bg-paper cursor-pointer">
+                    ⚔️ 遊戲規則與卡牌圖鑑
+                </button>
+                <button id="tab-btn-text" onclick="switchGuideTab('text')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-ink cursor-pointer">
+                    📖 《生於憂患，死於安樂》原文精解
+                </button>
+            </div>
+
+            <!-- 彈窗內容捲動區 -->
+            <div class="p-5 overflow-y-auto space-y-5 text-sm leading-relaxed">
+                <!-- 分頁一：遊戲規則與卡牌圖鑑 -->
+                <div id="guide-tab-rules" class="space-y-4">
+                    <div class="bg-[#fbf8f1] p-4 rounded-lg border border-stone-300">
+                        <h4 class="font-black text-base text-cinnabar mb-1.5">🎯 勝利條件與攻防機制</h4>
+                        <ul class="list-disc list-inside space-y-1 text-inkLight text-xs sm:text-sm">
+                            <li>雙方城池初始耐久值為 <strong>100 HP</strong>，率先將對手城防降至 0 者獲勝。</li>
+                            <li><strong>答對事件卡：</strong>對敵方城池造成 <strong>15 點基礎傷害</strong>，連續答對可累積「憂患連擊」（每層額外 +3 傷害）。</li>
+                            <li><strong>答錯事件卡：</strong>遭受「安逸反噬」，自身城池扣除 <strong>15 點 HP</strong>（若有護盾則優先抵銷）。</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="font-black text-base text-ink mb-2">✨ 四大策論功能卡一覽</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-lg border border-amber-600/40 bg-amber-50/70">
+                                <div class="font-black text-bronze">🛡️ 【法家拂士】防禦卡</div>
+                                <p class="text-xs text-inkLight mt-1">忠臣直言進諫！立即獲得 <strong>20 點城池護盾</strong>，可抵擋敵方攻擊或答錯反噬。</p>
+                            </div>
+                            <div class="p-3 rounded-lg border border-amber-600/40 bg-amber-50/70">
+                                <div class="font-black text-cinnabar">🌪️ 【行拂亂其所為】干擾卡</div>
+                                <p class="text-xs text-inkLight mt-1">打亂敵方節奏！對敵方造成 <strong>10 點心智傷害</strong>，並使其下一回合答題竹簡順序打亂（AI答錯率上升）。</p>
+                            </div>
+                            <div class="p-3 rounded-lg border border-amber-600/40 bg-amber-50/70">
+                                <div class="font-black text-jade">🔥 【動心忍性】增益卡</div>
+                                <p class="text-xs text-inkLight mt-1">磨練心志、增益其所不能！<strong>本回合若答對，攻擊傷害提升為 1.5 倍</strong>。</p>
+                            </div>
+                            <div class="p-3 rounded-lg border border-red-700/50 bg-red-50/80">
+                                <div class="font-black text-cinnabarDark">⚡ 【生於憂患】逆轉大絕卡</div>
+                                <p class="text-xs text-inkLight mt-1"><strong>限己方血量低於 45 HP 時發動！</strong>本回合答對造成 <strong>35 點暴擊傷害</strong>，並回復自身 <strong>15 HP</strong>。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分頁二：課文原文精解 -->
+                <div id="guide-tab-text" class="hidden space-y-4">
+                    <div class="bg-[#fbf8f1] p-4 rounded-lg border border-stone-300 space-y-3 text-ink">
+                        <p class="font-bold text-base text-center text-cinnabar">《孟子·告子下》</p>
+                        <p>
+                            <strong>【第一段：舉例論證】</strong><br>
+                            舜<strong>發</strong>（興起、被任用）於<strong>畎畝</strong>（田間）之中，傅說<strong>舉</strong>（被舉用）於<strong>版築</strong>（築牆）之間，膠鬲舉於魚鹽之中，管夷吾舉於<strong>士</strong>（獄官）孫叔敖舉於海，百里奚舉於<strong>市</strong>（市場）。
+                        </p>
+                        <p>
+                            <strong>【第二段：逆境磨練】</strong><br>
+                            故天將降大任於<strong>是人</strong>（這樣的人）也，必先苦其心志，勞其筋骨，餓其體膚，<strong>空乏</strong>（資財缺乏）其身，行<strong>拂亂</strong>（違背、阻撓）其所為，所以<strong>動心忍性</strong>（驚動內心、堅忍性格），<strong>曾</strong>（通「增」，增加）益其所不能。
+                        </p>
+                        <p>
+                            <strong>【第三段：個人與國家興亡】</strong><br>
+                            人<strong>恆</strong>（常常）過，然後能改；困於心，<strong>衡</strong>（通「橫」，梗塞不順）於慮，而後<strong>作</strong>（奮起）；<strong>徵</strong>（顯露）於色，發於聲，而後<strong>喻</strong>（了解、明白）。入則無<strong>法家</strong>（守法度的大臣）<strong>拂士</strong>（拂，通「弼」，輔佐君王的賢士），出則無敵國外患者，國<strong>恆</strong>（常常）亡。
+                        </p>
+                        <p>
+                            <strong>【第四段：全文主旨】</strong><br>
+                            然後知<strong>生於憂患，而死於安樂</strong>也。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-paperDark px-5 py-3 border-t border-stone-300 text-right">
+                <button onclick="closeModal('guide-modal')" class="px-5 py-2 rounded bg-ink text-amber-200 font-bold text-xs sm:text-sm hover:bg-stone-800 cursor-pointer">
+                    收起錦囊，返回戰場
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 自訂提示訊息 Toast (替代 alert) ==================== -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+        <div id="toast-content" class="px-5 py-2.5 rounded-full bg-ink text-amber-200 border border-amber-500/60 shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+        </div>
+    </div>
+
+    <!-- ==================== 7. 撤軍確認彈窗 (替代 confirm) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-ink/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="ancient-border bg-paper rounded-xl p-6 max-w-sm w-full text-center">
+            <h3 class="font-bold text-lg text-ink mb-2">確定要鳴金收兵嗎？</h3>
+            <p class="text-xs sm:text-sm text-inkLight mb-5">目前戰局尚未結束，撤軍將不會保留本局戰績。</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeModal('confirm-modal')" class="flex-1 py-2 rounded bg-stone-300 hover:bg-stone-400 text-ink font-bold text-sm cursor-pointer">
+                    繼續作戰
+                </button>
+                <button onclick="returnToMenu()" class="flex-1 py-2 rounded bg-cinnabar hover:bg-cinnabarDark text-white font-bold text-sm cursor-pointer">
+                    確定撤軍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JavaScript 核心遊戲邏輯與題庫 ==================== -->
+    <script>
+        /* ==========================================================================
+           1. Web Audio API 古風音效合成引擎 (無需外部音檔)
+           ========================================================================== */
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            // 竹簡出牌清脆聲
+            playCardSound() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            },
+
+            // 答對：古編鐘清亮五聲音階
+            playCorrectSound() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99]; // 宮、角、徵 (C5, E5, G5)
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.46);
+                });
+            },
+
+            // 答錯：低沉戰鼓/銅鑼震動聲
+            playWrongSound() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(135, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            },
+
+            // 特殊策卡發動音效
+            playSpecialSound() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const freqs = [440, 587.33, 880];
+                freqs.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.06);
+                    gain.gain.setValueAtTime(0.2, now + i * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.06);
+                    osc.stop(now + i * 0.06 + 0.32);
+                });
+            },
+
+            // 勝利號角
+            playVictorySound() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const melody = [523.25, 659.25, 783.99, 1046.50];
+                melody.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.13);
+                    gain.gain.setValueAtTime(0.25, now + i * 0.13);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.6);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.13);
+                    osc.stop(now + i * 0.13 + 0.65);
+                });
+            }
+        };
+
+        /* ==========================================================================
+           2. 《生於憂患，死於安樂》28題會考級專屬題庫
+           ========================================================================== */
+        const QUESTION_BANK = [
+            // --- 歷史典故與六賢出身配對 ---
+            {
+                category: "歷史典故",
+                q: "「舜發於畎畝之中」句中的「畎畝」是指什麼地方？",
+                options: ["田間農地", "築牆工地", "漁鹽市場", "監獄牢房"],
+                answer: 0,
+                explain: "「畎畝」指田間、農地。舜在被堯帝任用之前，曾親自耕作於歷山之下。"
+            },
+            {
+                category: "歷史典故",
+                q: "下列哪一位古人原本從事築牆泥水匠工作，後來被殷高宗武丁舉用為相？",
+                options: ["傅說", "膠鬲", "管夷吾", "百里奚"],
+                answer: 0,
+                explain: "「傅說舉於版築之間」，版築指築牆時夾土的木板與搗土的杵，代指築牆工地。"
+            },
+            {
+                category: "歷史典故",
+                q: "「管夷吾舉於士」中的「士」字，在這裡的意思為何？",
+                options: ["獄官（掌管刑獄之官）", "讀書人、士大夫", "軍隊中的士兵", "國君的侍衛"],
+                answer: 0,
+                explain: "管夷吾（管仲）曾被囚禁在魯國，後由鮑叔牙推薦給齊桓公。此處「士」指獄官，引申為囚禁之所。"
+            },
+            {
+                category: "歷史典故",
+                q: "「百里奚舉於市」與「膠鬲舉於魚鹽之中」兩人有何共同點？",
+                options: ["皆曾從事商業販賣或處於市井之中", "皆曾因犯罪而身陷囹圄", "皆曾隱居於海濱避世", "皆曾為國君親自駕車"],
+                answer: 0,
+                explain: "膠鬲曾販賣魚鹽，百里奚曾被賣至市井為奴，兩人皆出身於基層市井勞動者。"
+            },
+            {
+                category: "歷史典故",
+                q: "「孫叔敖舉於海」中的「孫叔敖」後來成為哪一國的賢相？",
+                options: ["楚國（輔佐楚莊王）", "齊國（輔佐齊桓公）", "秦國（輔佐秦穆公）", "殷商（輔佐商武丁）"],
+                answer: 0,
+                explain: "孫叔敖隱居海濱，後被楚莊王舉用為令尹（宰相），助楚莊王成就霸業。"
+            },
+            {
+                category: "歷史典故",
+                q: "孟子在文章開頭一口氣列舉舜、傅說、膠鬲等六位聖賢的出身，其寫作目的為何？",
+                options: ["證明人才多從卑微逆境中歷練而成", "讚美古代君王都有知人之明", "說明只有貧窮的人才能當宰相", "批評當時貴族子弟不學無術"],
+                answer: 0,
+                explain: "這六位聖賢的共同點是「出身微賤、歷經磨難」，用來作為「生於憂患」的具體歷史論據。"
+            },
+
+            // --- 通同字與字音字形 ---
+            {
+                category: "通同字辨析",
+                q: "「曾益其所不能」的「曾」字，通同於下列哪一個字？",
+                options: ["增（增加）", "層（重疊）", "贈（贈送）", "憎（厭惡）"],
+                answer: 0,
+                explain: "「曾」通「增」，讀音為 ㄗㄥ，「曾益」即「增加」的意思。"
+            },
+            {
+                category: "通同字辨析",
+                q: "「困於心，衡於慮，而後作」句中的「衡」字通同字與字義為何？",
+                options: ["通「橫」，指思慮梗塞不順", "通「恆」，指長久持續思考", "通「行」，指付諸實際行動", "通「衡」，指權衡利弊得失"],
+                answer: 0,
+                explain: "「衡」通「橫」，讀音為 ㄏㄥˊ，指思慮受阻、梗塞不通順。"
+            },
+            {
+                category: "通同字辨析",
+                q: "「入則無法家拂士」句中的「拂」字，正確讀音與通同字為何？",
+                options: ["讀 ㄅㄧˋ，通「弼」，輔佐之意", "讀 ㄈㄨˊ，通「弗」，違背之意", "讀 ㄈㄨˊ，指拂袖而去的大臣", "讀 ㄅㄧˋ，通「避」，迴避之意"],
+                answer: 0,
+                explain: "在「法家拂士」中，「拂」讀 ㄅㄧˋ，通「弼」，指輔佐君王的賢明大臣。"
+            },
+            {
+                category: "字音字義",
+                q: "比較「行拂亂其所為」與「法家拂士」兩句中的「拂」字，下列敘述何者正確？",
+                options: ["字音不同，字義也完全不同", "字音相同，但字義不同", "字音不同，但字義相同", "字音相同，字義也完全相同"],
+                answer: 0,
+                explain: "前者讀 ㄈㄨˊ，意為「違背、阻撓」；後者讀 ㄅㄧˋ，通「弼」，意為「輔佐」，音義皆不同！"
+            },
+
+            // --- 字義與一詞多義 ---
+            {
+                category: "字義辨析",
+                q: "「空乏其身」中的「空乏」是什麼意思？",
+                options: ["使他資財缺乏、生活貧困", "使他內心空虛寂寞", "使他體力耗盡虛弱", "使他無家可歸四處流浪"],
+                answer: 0,
+                explain: "「空乏」意為資財缺乏，使動用法，指上天讓他經歷貧窮困頓的考驗。"
+            },
+            {
+                category: "字義辨析",
+                q: "「行拂亂其所為」整句話的翻譯，何者最為準確？",
+                options: ["使他所做的事情都不順利、受到阻撓", "行動時故意擾亂別人的計畫", "走路時不小心打亂了原本的步伐", "品行不端正導致事情一團亂"],
+                answer: 0,
+                explain: "「行」指行為、做事，「拂亂」指違背、打亂，全句指讓他在做事時處處受阻、事與願違。"
+            },
+            {
+                category: "字義辨析",
+                q: "「所以動心忍性」的「所以」，在古文中的意思為何？",
+                options: ["用來……的方法（表示工具或目的）", "因此、結果（表示因果關係）", "所有的原因與理由", "之所以會這樣的原因"],
+                answer: 0,
+                explain: "古文中的「所以」常作「用來……的方法」解，表示上天降下這些磨難的目的。"
+            },
+            {
+                category: "字義辨析",
+                q: "「動心忍性」四個字在文法結構上屬於「使動用法」，其正確解釋為？",
+                options: ["驚動他的內心，堅忍他的性格", "動了貪念，忍住不發作", "感動人心，忍受委屈", "心動不如馬上行動，忍耐性子"],
+                answer: 0,
+                explain: "「動心」是使內心受到震動警覺；「忍性」是使性格變得更加堅忍。"
+            },
+            {
+                category: "一詞多義",
+                q: "「徵於色，發於聲，而後喻」句中的「喻」字，意思與下列何者相同？",
+                options: ["不言而「喻」（了解、明白）", "家「喻」戶曉（曉諭、告知）", "借古「喻」今（比喻、說明）", "不可理「喻」（開導、勸說）"],
+                answer: 0,
+                explain: "「而後喻」的「喻」是「了解、明白」的意思，與「不言而喻」的「喻」字義相同。"
+            },
+            {
+                category: "一詞多義",
+                q: "下列各組「發」字的意思，何者兩兩相同？",
+                options: ["舜「發」於畎畝 ／ 朝「發」白帝彩雲間", "「發」於聲 ／ 瞬息萬變、蓄勢待「發」", "舜「發」於畎畝 ／ 「發」揚光大", "「發」於聲 ／ 抒「發」情感"],
+                answer: 3,
+                explain: "「發於聲」的「發」是表現、抒發於聲音（歎息怨恨之聲），與「抒發」之「發」意思相近；「舜發於畎畝」的「發」則是興起、被任用。"
+            },
+            {
+                category: "字義辨析",
+                q: "「人恆過，然後能改」與「國恆亡」兩句中的「恆」字，意思皆為？",
+                options: ["常常、往往", "永恆、永遠", "堅持、有恆心", "必然、一定"],
+                answer: 0,
+                explain: "「恆」在此處作副詞，意為「常常、往往」。人常常犯錯，然後才能改正。"
+            },
+            {
+                category: "字義辨析",
+                q: "「入則無法家拂士，出則無敵國外患者」中的「入」與「出」分別指什麼？",
+                options: ["在國內 ／ 在國外", "進入朝廷 ／ 離開京城", "在家裡 ／ 出門在外", "收入 ／ 支出"],
+                answer: 0,
+                explain: "「入」指在國內（內政），「出」指在國外（外交與外患）。"
+            },
+
+            // --- 修辭與句法結構 ---
+            {
+                category: "修辭手法",
+                q: "「必先苦其心志，勞其筋骨，餓其體膚，空乏其身，行拂亂其所為」運用了哪一種修辭手法？",
+                options: ["排比（結構相似、語氣一貫的句群）", "映襯（正反兩面強烈對比）", "頂真（前句結尾作下句開頭）", "設問（自問自答引發思考）"],
+                answer: 0,
+                explain: "連用五個結構相似的動賓短語，氣勢磅礴地層層推進，屬於典型的「排比」修辭。"
+            },
+            {
+                category: "修辭手法",
+                q: "文章最後結論「生於憂患，而死於安樂」運用了哪一種修辭技巧，使道理更鮮明？",
+                options: ["映襯（生與死、憂患與安樂對比）", "誇飾（誇大安逸生活的危險性）", "譬喻（將憂患比喻為生存之道）", "轉化（將憂患與安樂擬人化）"],
+                answer: 0,
+                explain: "「生」與「死」、「憂患」與「安樂」形成強烈正反對比，屬於「映襯」修辭。"
+            },
+            {
+                category: "句法結構",
+                q: "「困於心，衡於慮，而後作」中的「於」字，解釋為「在……方面」，下列何者「於」字用法與此相同？",
+                options: ["徵「於」色（在臉色上）", "舜發「於」畎畝（從田間）", "故天將降大任「於」是人（給這樣的人）", "生「於」憂患（因為憂患）"],
+                answer: 0,
+                explain: "「困於心」的「於」與「徵於色」的「於」皆表示處所或方面（在內心、在臉色上）。"
+            },
+
+            // --- 文意理解與層次推論 ---
+            {
+                category: "文意理解",
+                q: "「徵於色，發於聲，而後喻」這句話是在描述什麼情形？",
+                options: ["內心情感顯露在臉色、表現在聲音上，別人才會了解", "國君在臉色與聲音上展現威嚴，百姓才會服從", "遇到困難時要大聲呼喊求救，別人才會來幫忙", "透過觀察別人的臉色與聲音，就能明白對方的心意"],
+                answer: 0,
+                explain: "此句承接「人恆過，然後能改」，指人犯錯受困時，內心的焦慮憂愁顯露於神色、發自於歎息聲，旁人才能察覺並給予勸戒指導。"
+            },
+            {
+                category: "文意理解",
+                q: "根據孟子的觀點，一個國家若要長治久安、避免滅亡，必須具備哪兩個內外條件？",
+                options: ["內有法家拂士，外有敵國外患", "內有富足糧倉，外有強大軍隊", "內有嚴刑峻法，外有邦交盟國", "內有仁慈君主，外有和平鄰邦"],
+                answer: 0,
+                explain: "「入則無法家拂士，出則無敵國外患者，國恆亡」，反推可知國家需有忠臣輔佐與外患警惕，才能居安思危。"
+            },
+            {
+                category: "章法結構",
+                q: "本篇文章的論證脈絡非常嚴謹，其說理層次的推展順序為何？",
+                options: ["歷史實例 → 個人修養 → 國家興亡 → 全文結論", "全文結論 → 個人修養 → 歷史實例 → 國家興亡", "國家興亡 → 個人修養 → 歷史實例 → 全文結論", "個人修養 → 國家興亡 → 歷史實例 → 全文結論"],
+                answer: 0,
+                explain: "先舉六位聖賢（歷史實例），再談天降大任與人恆過（個人），接著推及國恆亡（國家），最後得出「生於憂患，死於安樂」的結論。"
+            },
+            {
+                category: "文意應用",
+                q: "下列哪一個成語或名言，最能呼應《生於憂患，死於安樂》的核心主旨？",
+                options: ["居安思危，戒奢以儉", "順其自然，隨遇而安", "及時行樂，莫負韶華", "獨善其身，明哲保身"],
+                answer: 0,
+                explain: "「居安思危」提醒人在安逸順境中仍要警惕憂患，與孟子「生於憂患，死於安樂」的精神完全契合。"
+            },
+            {
+                category: "文意應用",
+                q: "古代越王勾踐戰敗後「臥薪嘗膽」，最終成功復國；吳王夫差戰勝後沉迷酒色，最終國破身亡。這段歷史最能印證課文哪句話？",
+                options: ["生於憂患，而死於安樂也", "人恆過，然後能改", "舜發於畎畝之中", "徵於色，發於聲，而後喻"],
+                answer: 0,
+                explain: "勾踐在憂患中奮發圖強（生於憂患），夫差在安樂中鬆懈滅亡（死於安樂），是最佳的歷史對照。"
+            },
+            {
+                category: "文意理解",
+                q: "孟子認為上天降下種種苦難給擔當大任者，其最終的正面效果為何？",
+                options: ["動心忍性，曾益其所不能", "苦其心志，勞其筋骨", "困於心，衡於慮", "入則無法家拂士"],
+                answer: 0,
+                explain: "「所以動心忍性，曾益其所不能」是上天磨練人才的最終目的：使心志堅定，並增加原本所不具備的能力。"
+            },
+            {
+                category: "文意辨析",
+                q: "關於《生於憂患，死於安樂》一文的寫作特色，下列敘述何者「錯誤」？",
+                options: ["全文以抒情筆法為主，情感婉約含蓄", "善用排比句型，增強文章氣勢與說服力", "由個人推及國家，論證由小到大、層層深入", "開頭連舉六例，屬於「舉例論證法」"],
+                answer: 0,
+                explain: "本文屬於說理議論文，氣勢磅礴、邏輯嚴密，並非婉約含蓄的抒情文。"
+            }
+        ];
+
+        /* ==========================================================================
+           3. 四大策論功能卡定義
+           ========================================================================== */
+        const SPECIAL_CARDS_POOL = [
+            {
+                id: 'fushi',
+                name: '法家拂士',
+                icon: '🛡️',
+                tag: '防禦',
+                desc: '獲得 20 點城池護盾',
+                colorClass: 'border-sky-700 bg-sky-50 text-sky-900'
+            },
+            {
+                id: 'fuluan',
+                name: '行拂亂其所為',
+                icon: '🌪️',
+                tag: '干擾',
+                desc: '敵扣 10 HP 並打亂下回合選項',
+                colorClass: 'border-purple-700 bg-purple-50 text-purple-900'
+            },
+            {
+                id: 'dongxin',
+                name: '動心忍性',
+                icon: '🔥',
+                tag: '增益',
+                desc: '本回合答對攻擊傷害 ×1.5 倍',
+                colorClass: 'border-amber-700 bg-amber-50 text-amber-900'
+            },
+            {
+                id: 'shengyu',
+                name: '生於憂患',
+                icon: '⚡',
+                tag: '絕境反擊',
+                desc: 'HP<45可用：答對傷35並回血15',
+                colorClass: 'border-red-700 bg-red-50 text-red-900'
+            }
+        ];
+
+        /* ==========================================================================
+           4. 遊戲全域狀態管理
+           ========================================================================== */
+        let gameState = {
+            mode: 'ai',          // 'ai' 或 'pvp'
+            round: 1,
+            activePlayer: 1,     // 1 或 2
+            questionDeck: [],
+            currentQuestion: null,
+            currentShuffledOptions: [], // 儲存當前題目洗牌後的選項陣列 [{text, isCorrect}]
+            turnAnswered: false,
+            wrongQuestions: [],  // 本局答錯的題目紀錄
+            players: {
+                1: null,
+                2: null
+            }
+        };
+
+        function createPlayerState(name, isAI = false) {
+            return {
+                name: name,
+                isAI: isAI,
+                hp: 100,
+                maxHp: 100,
+                shield: 0,
+                combo: 0,
+                maxCombo: 0,
+                correctCount: 0,
+                totalCount: 0,
+                hand: [], // 最多 3 張特殊功能卡
+                buffs: {
+                    scrambled: false,    // 下回合選項是否被打亂
+                    damageMult: 1,       // 本回合傷害倍率 (1 或 1.5)
+                    desperateStrike: false // 是否發動「生於憂患」絕境反擊
+                }
+            };
+        }
+
+        /* ==========================================================================
+           5. 輔助工具函式 (洗牌、Toast提示、視窗切換)
+           ========================================================================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            content.innerHTML = msg;
+            box.classList.remove('opacity-0', '-translate-y-3');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', '-translate-y-3');
+            }, 2400);
+        }
+
+        function toggleSound() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = SoundEngine.enabled ? '🔊' : '🔇';
+            showToast(SoundEngine.enabled ? '🔊 古風編鐘音效已開啟' : '🔇 已切換為靜音模式');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function switchGuideTab(tab) {
+            const rulesTab = document.getElementById('guide-tab-rules');
+            const textTab = document.getElementById('guide-tab-text');
+            const btnRules = document.getElementById('tab-btn-rules');
+            const btnText = document.getElementById('tab-btn-text');
+
+            if (tab === 'rules') {
+                rulesTab.classList.remove('hidden');
+                textTab.classList.add('hidden');
+                btnRules.className = "flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-cinnabar text-cinnabar bg-paper cursor-pointer";
+                btnText.className = "flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-ink cursor-pointer";
+            } else {
+                rulesTab.classList.add('hidden');
+                textTab.classList.remove('hidden');
+                btnText.className = "flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-cinnabar text-cinnabar bg-paper cursor-pointer";
+                btnRules.className = "flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-stone-600 hover:text-ink cursor-pointer";
+            }
+        }
+
+        function confirmReturnHome() {
+            openModal('confirm-modal');
+        }
+
+        function returnToMenu() {
+            closeModal('confirm-modal');
+            document.getElementById('battle-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('pass-device-overlay').classList.add('hidden');
+            document.getElementById('turn-badge').classList.add('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function restartCurrentMode() {
+            startGame(gameState.mode);
+        }
+
+        /* ==========================================================================
+           6. 遊戲啟動與抽牌初始化
+           ========================================================================== */
+        function startGame(mode) {
+            SoundEngine.init();
+            SoundEngine.playCardSound();
+
+            gameState.mode = mode;
+            gameState.round = 1;
+            gameState.activePlayer = 1;
+            gameState.questionDeck = shuffleArray(QUESTION_BANK);
+            gameState.wrongQuestions = [];
+            gameState.turnAnswered = false;
+
+            gameState.players[1] = createPlayerState('天選試煉者 (玩家一)', false);
+            gameState.players[2] = mode === 'ai'
+                ? createPlayerState('安樂侯 (AI書靈)', true)
+                : createPlayerState('策論勁敵 (玩家二)', false);
+
+            // 初始發放 2 張策論功能卡給雙方
+            drawSpecialCard(1, 2);
+            drawSpecialCard(2, 2);
+
+            // 切換畫面
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('battle-screen').classList.remove('hidden');
+            document.getElementById('turn-badge').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+
+            startTurn();
+        }
+
+        function drawSpecialCard(playerIdx, count = 1) {
+            const p = gameState.players[playerIdx];
+            for (let i = 0; i < count; i++) {
+                if (p.hand.length >= 3) break;
+                // 若血量低於 45，提高抽到「生於憂患」的機率
+                let pool = SPECIAL_CARDS_POOL;
+                if (p.hp < 45 && Math.random() < 0.45) {
+                    const card = SPECIAL_CARDS_POOL.find(c => c.id === 'shengyu');
+                    p.hand.push({ ...card, uid: Date.now() + Math.random() });
+                } else {
+                    const randCard = pool[Math.floor(Math.random() * pool.length)];
+                    p.hand.push({ ...randCard, uid: Date.now() + Math.random() });
+                }
+            }
+        }
+
+        /* ==========================================================================
+           7. 回合流程控制 (抽題、UI渲染、特殊卡發動、答題結算)
+           ========================================================================== */
+        function startTurn() {
+            gameState.turnAnswered = false;
+            const currentP = gameState.players[gameState.activePlayer];
+            const opponentP = gameState.players[gameState.activePlayer === 1 ? 2 : 1];
+
+            // 重置本回合臨時攻擊增益
+            currentP.buffs.damageMult = 1;
+            currentP.buffs.desperateStrike = false;
+
+            // 每 2 回合自動補充 1 張特殊卡 (從第 3 回合起)
+            if (gameState.round > 2 && gameState.round % 2 === 1 && currentP.hand.length < 3) {
+                drawSpecialCard(gameState.activePlayer, 1);
+            }
+
+            // 抽取一道新題目（若題庫用盡則重新洗牌）
+            if (gameState.questionDeck.length === 0) {
+                gameState.questionDeck = shuffleArray(QUESTION_BANK);
+            }
+            const rawQ = gameState.questionDeck.pop();
+            gameState.currentQuestion = rawQ;
+
+            // 將選項轉換為物件並打亂順序（確保答案位置不固定）
+            let optionObjs = rawQ.options.map((optText, index) => ({
+                text: optText,
+                isCorrect: index === rawQ.answer
+            }));
+            optionObjs = shuffleArray(optionObjs);
+
+            // 若受到「行拂亂其所為」干擾，再額外洗牌並顯示警告標示
+            if (currentP.buffs.scrambled) {
+                optionObjs = shuffleArray(optionObjs);
+            }
+            gameState.currentShuffledOptions = optionObjs;
+
+            // 更新畫面狀態
+            renderBattlefield();
+
+            // 隱藏上一回合的解析橫幅
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+
+            // 題目進場動畫
+            const eventCard = document.getElementById('event-card');
+            eventCard.classList.remove('animate-card-in');
+            void eventCard.offsetWidth; // 觸發 reflow
+            eventCard.classList.add('animate-card-in');
+
+            // 如果是 AI 回合，啟動 AI 思考與出牌流程
+            if (currentP.isAI) {
+                document.getElementById('turn-instruction').textContent = '⏳ 安樂侯正在推演竹簡策論……';
+                setTimeout(() => executeAITurn(), 1200);
+            } else {
+                document.getElementById('turn-instruction').textContent = `輪到【${currentP.name}】出牌迎戰！`;
+            }
+        }
+
+        function renderBattlefield() {
+            document.getElementById('round-num').textContent = gameState.round;
+
+            // 決定上方與下方顯示哪位玩家：
+            // 單人模式：下方永遠是玩家一，上方永遠是 AI
+            // 雙人模式：下方永遠是「當前回合行動者」，上方永遠是「對手」，方便同機操作！
+            const bottomIdx = gameState.mode === 'ai' ? 1 : gameState.activePlayer;
+            const topIdx = bottomIdx === 1 ? 2 : 1;
+
+            const bottomP = gameState.players[bottomIdx];
+            const topP = gameState.players[topIdx];
+
+            // --- 渲染上方城池 ---
+            document.getElementById('top-name').textContent = topP.name;
+            document.getElementById('top-avatar').textContent = topP.isAI ? '🏯' : (topIdx === 1 ? '🛡️' : '⚔️');
+            document.getElementById('top-hp').textContent = Math.max(0, topP.hp);
+            document.getElementById('top-hp-bar').style.width = `${Math.max(0, (topP.hp / topP.maxHp) * 100)}%`;
+
+            const topShieldBadge = document.getElementById('top-shield-badge');
+            if (topP.shield > 0) {
+                topShieldBadge.classList.remove('hidden');
+                document.getElementById('top-shield').textContent = topP.shield;
+            } else {
+                topShieldBadge.classList.add('hidden');
+            }
+            renderBuffTags('top-buffs', topP);
+
+            // --- 渲染下方城池 ---
+            document.getElementById('bottom-name').textContent = bottomP.name;
+            document.getElementById('bottom-avatar').textContent = bottomIdx === 1 ? '🛡️' : '⚔️';
+            document.getElementById('bottom-hp').textContent = Math.max(0, bottomP.hp);
+            document.getElementById('bottom-hp-bar').style.width = `${Math.max(0, (bottomP.hp / bottomP.maxHp) * 100)}%`;
+
+            const bottomShieldBadge = document.getElementById('bottom-shield-badge');
+            if (bottomP.shield > 0) {
+                bottomShieldBadge.classList.remove('hidden');
+                document.getElementById('bottom-shield').textContent = bottomP.shield;
+            } else {
+                bottomShieldBadge.classList.add('hidden');
+            }
+
+            const comboBadge = document.getElementById('combo-badge');
+            if (bottomP.combo > 0) {
+                comboBadge.classList.remove('hidden');
+                document.getElementById('combo-count').textContent = bottomP.combo;
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+            renderBuffTags('bottom-buffs', bottomP);
+
+            // --- 渲染題目資訊 ---
+            document.getElementById('q-category').textContent = gameState.currentQuestion.category;
+            document.getElementById('q-text').textContent = gameState.currentQuestion.q;
+
+            // --- 渲染干擾警告 ---
+            const activeP = gameState.players[gameState.activePlayer];
+            const scrambleWarn = document.getElementById('scramble-warning');
+            if (!activeP.isAI && activeP.buffs.scrambled) {
+                scrambleWarn.classList.remove('hidden');
+            } else {
+                scrambleWarn.classList.add('hidden');
+            }
+
+            // --- 渲染特殊功能卡手牌 ---
+            renderSpecialCards(bottomP);
+
+            // --- 渲染 4 張答題卡 ---
+            renderAnswerCards(bottomP);
+        }
+
+        function renderBuffTags(containerId, player) {
+            const container = document.getElementById(containerId);
+            const tags = [];
+            if (player.buffs.damageMult > 1) {
+                tags.push(`<span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold">🔥 動心忍性 (傷害×1.5)</span>`);
+            }
+            if (player.buffs.desperateStrike) {
+                tags.push(`<span class="px-2 py-0.5 rounded bg-cinnabar text-white text-[11px] font-bold">⚡ 生於憂患 (暴擊35+回血15)</span>`);
+            }
+            if (player.buffs.scrambled) {
+                tags.push(`<span class="px-2 py-0.5 rounded bg-purple-800 text-white text-[11px] font-bold">🌪️ 行拂亂其所為 (竹簡打亂)</span>`);
+            }
+
+            if (tags.length === 0) {
+                container.innerHTML = `<span class="text-[11px] text-stone-500">狀態平穩</span>`;
+            } else {
+                container.innerHTML = tags.join('');
+            }
+        }
+
+        function renderSpecialCards(player) {
+            const container = document.getElementById('special-cards-container');
+            document.getElementById('special-card-count').textContent = `持有 ${player.hand.length}/3 張`;
+
+            if (player.hand.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-2.5 px-3 rounded-lg border border-dashed border-stone-400 text-center text-xs text-stone-500">
+                        目前無策論功能卡（連續答對 2 題或每 2 回合自動補充）
+                    </div>
+                `;
+                return;
+            }
+
+            const isAITurn = gameState.players[gameState.activePlayer].isAI;
+
+            container.innerHTML = player.hand.map((card, idx) => {
+                const isShengYu = card.id === 'shengyu';
+                const conditionNotMet = isShengYu && player.hp >= 45;
+                const disabled = isAITurn || gameState.turnAnswered || conditionNotMet;
+
+                return `
+                    <button 
+                        onclick="useSpecialCard(${idx})" 
+                        ${disabled ? 'disabled' : ''}
+                        class="special-card-glow rounded-lg p-2 text-left flex items-center justify-between gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xl shrink-0">${card.icon}</span>
+                            <div class="truncate">
+                                <div class="font-black text-xs text-ink truncate">【${card.name}】</div>
+                                <div class="text-[11px] text-inkLight truncate">${card.desc}</div>
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-800 text-amber-100 text-[10px] font-bold">
+                            ${conditionNotMet ? 'HP<45可用' : '發動'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderAnswerCards(bottomPlayer) {
+            const container = document.getElementById('answer-cards-container');
+            const labels = ['甲', '乙', '丙', '丁'];
+            const isAITurn = gameState.players[gameState.activePlayer].isAI;
+            const isScrambled = !isAITurn && gameState.players[gameState.activePlayer].buffs.scrambled;
+
+            container.innerHTML = gameState.currentShuffledOptions.map((opt, idx) => {
+                // 若受到干擾，加上輕微傾斜視覺效果
+                const tiltClass = isScrambled ? (idx % 2 === 0 ? 'rotate-1 border-purple-700' : '-rotate-1 border-purple-700') : '';
+                return `
+                    <button 
+                        id="ans-btn-${idx}"
+                        onclick="handleAnswer(${idx})"
+                        ${(isAITurn || gameState.turnAnswered) ? 'disabled' : ''}
+                        class="card-border ${tiltClass} bg-[#faf6ee] rounded-xl p-3 sm:p-3.5 text-left flex flex-col justify-between min-h-[76px] sm:min-h-[92px] cursor-pointer disabled:cursor-default relative overflow-hidden group"
+                    >
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="w-6 h-6 rounded-full bg-ink text-amber-200 font-bold text-xs flex items-center justify-center group-hover:bg-cinnabar transition">
+                                ${labels[idx]}
+                            </span>
+                            <span class="text-[10px] text-stone-400 font-semibold">竹簡錦囊</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-ink leading-snug">
+                            ${opt.text}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           8. 發動特殊策論功能卡
+           ========================================================================== */
+        function useSpecialCard(handIndex) {
+            if (gameState.turnAnswered) return;
+            const activeIdx = gameState.activePlayer;
+            const opponentIdx = activeIdx === 1 ? 2 : 1;
+            const activeP = gameState.players[activeIdx];
+            const opponentP = gameState.players[opponentIdx];
+
+            if (activeP.isAI) return;
+
+            const card = activeP.hand[handIndex];
+            if (!card) return;
+
+            if (card.id === 'shengyu' && activeP.hp >= 45) {
+                showToast('⚠️ 城防低於 45 HP 時才能發動【生於憂患】！');
+                return;
+            }
+
+            // 移除該張手牌
+            activeP.hand.splice(handIndex, 1);
+            SoundEngine.playSpecialSound();
+
+            // 執行卡片效果
+            if (card.id === 'fushi') {
+                activeP.shield += 20;
+                showFloatingText('bottom', '+20 護盾', 'text-sky-600');
+                showToast('🛡️ 發動【法家拂士】！忠臣直言進諫，獲得 20 點護盾！');
+            } else if (card.id === 'fuluan') {
+                opponentP.buffs.scrambled = true;
+                applyDamageToPlayer(opponentIdx, 10, 'top');
+                showToast('🌪️ 發動【行拂亂其所為】！敵軍受損 10 HP 且下回合陣腳大亂！');
+                if (checkGameOver()) return;
+            } else if (card.id === 'dongxin') {
+                activeP.buffs.damageMult = 1.5;
+                showToast('🔥 發動【動心忍性】！本回合若答對，攻擊傷害提升 1.5 倍！');
+            } else if (card.id === 'shengyu') {
+                activeP.buffs.desperateStrike = true;
+                showToast('⚡ 發動【生於憂患】絕境反擊！本回合答對將造成 35 暴擊並回血！');
+            }
+
+            renderBattlefield();
+        }
+
+        /* ==========================================================================
+           9. 玩家 / AI 答題與戰鬥傷害結算
+           ========================================================================== */
+        function handleAnswer(selectedIdx) {
+            if (gameState.turnAnswered) return;
+            gameState.turnAnswered = true;
+            SoundEngine.playCardSound();
+
+            const activeIdx = gameState.activePlayer;
+            const opponentIdx = activeIdx === 1 ? 2 : 1;
+            const activeP = gameState.players[activeIdx];
+            const opponentP = gameState.players[opponentIdx];
+
+            // 解除本回合的干擾狀態
+            activeP.buffs.scrambled = false;
+
+            const chosenOption = gameState.currentShuffledOptions[selectedIdx];
+            const isCorrect = chosenOption.isCorrect;
+
+            activeP.totalCount += 1;
+
+            // 決定上下視角對應位置
+            const bottomIdx = gameState.mode === 'ai' ? 1 : activeIdx;
+            const activePos = activeIdx === bottomIdx ? 'bottom' : 'top';
+            const opponentPos = opponentIdx === bottomIdx ? 'bottom' : 'top';
+
+            // 標記按鈕顏色 (正確綠色、選錯紅色)
+            gameState.currentShuffledOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`ans-btn-${idx}`);
+                if (!btn) return;
+                btn.disabled = true;
+                if (opt.isCorrect) {
+                    btn.classList.remove('bg-[#faf6ee]');
+                    btn.classList.add('bg-emerald-100', 'border-jade', 'ring-2', 'ring-jade');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-[#faf6ee]');
+                    btn.classList.add('bg-red-100', 'border-cinnabar', 'ring-2', 'ring-cinnabar');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            if (isCorrect) {
+                SoundEngine.playCorrectSound();
+                activeP.correctCount += 1;
+                activeP.combo += 1;
+                if (activeP.combo > activeP.maxCombo) {
+                    activeP.maxCombo = activeP.combo;
+                }
+
+                // 每連擊 2 次獎勵抽 1 張特殊卡
+                if (activeP.combo % 2 === 0 && activeP.hand.length < 3) {
+                    drawSpecialCard(activeIdx, 1);
+                }
+
+                // 計算傷害
+                let damage = 15 + (activeP.combo - 1) * 3;
+                if (activeP.buffs.desperateStrike) {
+                    damage = 35;
+                    const heal = Math.min(activeP.maxHp - activeP.hp, 15);
+                    activeP.hp += heal;
+                    if (heal > 0) showFloatingText(activePos, `+${heal} HP`, 'text-jade');
+                } else if (activeP.buffs.damageMult > 1) {
+                    damage = Math.round(damage * activeP.buffs.damageMult);
+                }
+
+                applyDamageToPlayer(opponentIdx, damage, opponentPos);
+
+                fbBox.className = 'mt-4 p-3.5 rounded-lg border-l-4 border-jade bg-emerald-50/90 transition-all';
+                fbTitle.className = 'font-black text-sm sm:text-base text-jade flex items-center gap-1.5';
+                fbTitle.innerHTML = `✅ 破陣成功！【${activeP.name}】對敵方造成 ${damage} 點傷害！`;
+                fbExplain.textContent = `【策論解析】${gameState.currentQuestion.explain}`;
+            } else {
+                SoundEngine.playWrongSound();
+                activeP.combo = 0;
+
+                // 記錄玩家答錯的題目供結算複習
+                if (!activeP.isAI) {
+                    gameState.wrongQuestions.push({
+                        q: gameState.currentQuestion.q,
+                        correctAnswer: gameState.currentQuestion.options[gameState.currentQuestion.answer],
+                        explain: gameState.currentQuestion.explain
+                    });
+                }
+
+                // 答錯受到「安逸反噬」15 點傷害
+                const selfDamage = 15;
+                applyDamageToPlayer(activeIdx, selfDamage, activePos);
+
+                fbBox.className = 'mt-4 p-3.5 rounded-lg border-l-4 border-cinnabar bg-red-50/90 transition-all';
+                fbTitle.className = 'font-black text-sm sm:text-base text-cinnabar flex items-center gap-1.5';
+                fbTitle.innerHTML = `❌ 判斷失誤！【${activeP.name}】遭受安逸反噬，損耗 ${selfDamage} 點防禦！`;
+                fbExplain.textContent = `【策論解析】${gameState.currentQuestion.explain}`;
+            }
+
+            // 更新血條數字與狀態
+            updateHealthBarsOnly();
+
+            // 檢查是否有人城破落敗
+            const isOver = checkGameOver();
+            const nextBtn = document.getElementById('next-turn-btn');
+            if (isOver) {
+                nextBtn.textContent = '查看戰役結算 →';
+                nextBtn.onclick = showResultScreen;
+            } else {
+                nextBtn.textContent = gameState.mode === 'pvp' ? '交棒給下一位 →' : '下一回合 →';
+                nextBtn.onclick = proceedNextTurn;
+            }
+
+            fbBox.classList.remove('hidden');
+        }
+
+        function applyDamageToPlayer(targetIdx, rawDamage, visualPos) {
+            const targetP = gameState.players[targetIdx];
+            let remainingDamage = rawDamage;
+
+            // 先扣除護盾
+            if (targetP.shield > 0) {
+                if (targetP.shield >= remainingDamage) {
+                    targetP.shield -= remainingDamage;
+                    showFloatingText(visualPos, `🛡️ 抵擋 -${remainingDamage}`, 'text-sky-600');
+                    remainingDamage = 0;
+                } else {
+                    const absorbed = targetP.shield;
+                    remainingDamage -= absorbed;
+                    targetP.shield = 0;
+                    showFloatingText(visualPos, `🛡️ 破盾 -${absorbed}`, 'text-sky-600');
+                }
+            }
+
+            // 剩餘傷害扣除城防 HP
+            if (remainingDamage > 0) {
+                targetP.hp = Math.max(0, targetP.hp - remainingDamage);
+                setTimeout(() => {
+                    showFloatingText(visualPos, `-${remainingDamage} HP`, 'text-cinnabar');
+                }, 150);
+
+                // 城池震動特效
+                const castleBox = document.getElementById(`${visualPos}-castle-box`);
+                if (castleBox) {
+                    castleBox.classList.remove('animate-shake');
+                    void castleBox.offsetWidth;
+                    castleBox.classList.add('animate-shake');
+                }
+            }
+        }
+
+        function showFloatingText(pos, text, colorClass) {
+            const container = document.getElementById(`${pos}-float-container`);
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = `floating-number font-black text-2xl sm:text-3xl ${colorClass} drop-shadow-[0_2px_2px_rgba(255,255,255,0.95)]`;
+            el.textContent = text;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1450);
+        }
+
+        function updateHealthBarsOnly() {
+            const bottomIdx = gameState.mode === 'ai' ? 1 : gameState.activePlayer;
+            const topIdx = bottomIdx === 1 ? 2 : 1;
+
+            const bottomP = gameState.players[bottomIdx];
+            const topP = gameState.players[topIdx];
+
+            document.getElementById('top-hp').textContent = topP.hp;
+            document.getElementById('top-hp-bar').style.width = `${(topP.hp / topP.maxHp) * 100}%`;
+            if (topP.shield > 0) {
+                document.getElementById('top-shield-badge').classList.remove('hidden');
+                document.getElementById('top-shield').textContent = topP.shield;
+            } else {
+                document.getElementById('top-shield-badge').classList.add('hidden');
+            }
+
+            document.getElementById('bottom-hp').textContent = bottomP.hp;
+            document.getElementById('bottom-hp-bar').style.width = `${(bottomP.hp / bottomP.maxHp) * 100}%`;
+            if (bottomP.shield > 0) {
+                document.getElementById('bottom-shield-badge').classList.remove('hidden');
+                document.getElementById('bottom-shield').textContent = bottomP.shield;
+            } else {
+                document.getElementById('bottom-shield-badge').classList.add('hidden');
+            }
+        }
+
+        /* ==========================================================================
+           10. AI 書靈「安樂侯」自動決策邏輯
+           ========================================================================== */
+        function executeAITurn() {
+            const aiP = gameState.players[2];
+            const humanP = gameState.players[1];
+
+            // 1. AI 判斷是否要使用手上的特殊功能卡
+            if (aiP.hand.length > 0) {
+                // 血量低於 45 且有「生於憂患」，優先發動
+                const shengYuIdx = aiP.hand.findIndex(c => c.id === 'shengyu');
+                if (shengYuIdx !== -1 && aiP.hp < 45) {
+                    aiP.hand.splice(shengYuIdx, 1);
+                    aiP.buffs.desperateStrike = true;
+                    SoundEngine.playSpecialSound();
+                    showToast('⚡ 安樂侯發動了【生於憂患】絕境反擊！');
+                    renderBattlefield();
+                } else if (Math.random() < 0.55) {
+                    // 隨機使用一張可用的功能卡
+                    const usableIdx = aiP.hand.findIndex(c => c.id !== 'shengyu');
+                    if (usableIdx !== -1) {
+                        const card = aiP.hand.splice(usableIdx, 1)[0];
+                        SoundEngine.playSpecialSound();
+                        if (card.id === 'fushi') {
+                            aiP.shield += 20;
+                            showToast('🛡️ 安樂侯發動【法家拂士】，獲得 20 點護盾！');
+                        } else if (card.id === 'fuluan') {
+                            humanP.buffs.scrambled = true;
+                            applyDamageToPlayer(1, 10, 'bottom');
+                            showToast('🌪️ 安樂侯發動【行拂亂其所為】！你下回合的竹簡順序將被打亂！');
+                            if (checkGameOver()) {
+                                const nextBtn = document.getElementById('next-turn-btn');
+                                nextBtn.textContent = '查看戰役結算 →';
+                                nextBtn.onclick = showResultScreen;
+                                document.getElementById('feedback-box').classList.remove('hidden');
+                                return;
+                            }
+                        } else if (card.id === 'dongxin') {
+                            aiP.buffs.damageMult = 1.5;
+                            showToast('🔥 安樂侯發動【動心忍性】，本回合攻擊傷害提升 1.5 倍！');
+                        }
+                        renderBattlefield();
+                    }
+                }
+            }
+
+            // 2. AI 進行答題 (基礎答對率 68%，若被「行拂亂其所為」干擾則降至 35%)
+            setTimeout(() => {
+                const accuracy = aiP.buffs.scrambled ? 0.35 : 0.68;
+                const willAnswerCorrect = Math.random() < accuracy;
+
+                const correctIdx = gameState.currentShuffledOptions.findIndex(o => o.isCorrect);
+                let chosenIdx = correctIdx;
+
+                if (!willAnswerCorrect) {
+                    const wrongIndices = [0, 1, 2, 3].filter(i => i !== correctIdx);
+                    chosenIdx = wrongIndices[Math.floor(Math.random() * wrongIndices.length)];
+                }
+
+                handleAnswer(chosenIdx);
+            }, 750);
+        }
+
+        /* ==========================================================================
+           11. 回合輪替與雙人過場帷幕
+           ========================================================================== */
+        function proceedNextTurn() {
+            if (checkGameOver()) {
+                showResultScreen();
+                return;
+            }
+
+            // 切換行動玩家
+            gameState.activePlayer = gameState.activePlayer === 1 ? 2 : 1;
+            if (gameState.activePlayer === 1) {
+                gameState.round += 1;
+            }
+
+            // 若為雙人同機模式，顯示防偷看過場遮罩
+            if (gameState.mode === 'pvp') {
+                const nextPlayer = gameState.players[gameState.activePlayer];
+                document.getElementById('pass-target-title').textContent = `請交給【${nextPlayer.name}】`;
+                document.getElementById('pass-device-overlay').classList.remove('hidden');
+            } else {
+                startTurn();
+            }
+        }
+
+        function confirmPassDevice() {
+            SoundEngine.playCardSound();
+            document.getElementById('pass-device-overlay').classList.add('hidden');
+            startTurn();
+        }
+
+        function checkGameOver() {
+            return gameState.players[1].hp <= 0 || gameState.players[2].hp <= 0;
+        }
+
+        /* ==========================================================================
+           12. 結算畫面與戰績統計
+           ========================================================================== */
+        function showResultScreen() {
+            SoundEngine.playVictorySound();
+
+            document.getElementById('battle-screen').classList.add('hidden');
+            document.getElementById('turn-badge').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const p1 = gameState.players[1];
+            const p2 = gameState.players[2];
+
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+            const sealEl = document.getElementById('result-seal');
+
+            if (p1.hp > 0 && p2.hp <= 0) {
+                sealEl.textContent = '大獲全勝';
+                titleEl.textContent = gameState.mode === 'ai' ? '天將降大任之才！' : '玩家一 策論稱雄！';
+                subEl.textContent = '歷經苦心志、勞筋骨之試煉，終能動心忍性，克敵制勝！';
+            } else {
+                sealEl.textContent = gameState.mode === 'ai' ? '陷於安樂' : '玩家二 策論稱雄！';
+                titleEl.textContent = gameState.mode === 'ai' ? '生於憂患，死於安樂' : '玩家二 策論稱雄！';
+                subEl.textContent = gameState.mode === 'ai'
+                    ? '一時受困切莫氣餒，「困於心，衡於慮，而後作」，重整旗鼓再戰一回！'
+                    : '恭喜玩家二守住城池，展現深厚的孟子策論功力！';
+            }
+
+            // 數據計算
+            document.getElementById('stat-rounds').textContent = gameState.round;
+            const p1Acc = p1.totalCount > 0 ? Math.round((p1.correctCount / p1.totalCount) * 100) : 0;
+            const p2Acc = p2.totalCount > 0 ? Math.round((p2.correctCount / p2.totalCount) * 100) : 0;
+
+            document.getElementById('stat-p1-acc').textContent = `${p1Acc}%`;
+            document.getElementById('stat-p2-label').textContent = gameState.mode === 'ai' ? 'AI書靈答對率' : '玩家二答對率';
+            document.getElementById('stat-p2-acc').textContent = `${p2Acc}%`;
+            document.getElementById('stat-max-combo').textContent = Math.max(p1.maxCombo, gameState.mode === 'pvp' ? p2.maxCombo : 0);
+
+            // 渲染錯題複習清單
+            const wrongContainer = document.getElementById('wrong-questions-list');
+            if (gameState.wrongQuestions.length === 0) {
+                wrongContainer.innerHTML = `
+                    <div class="p-4 rounded-lg bg-emerald-50 border border-jade/30 text-center text-jade font-bold text-sm">
+                        🎉 太厲害了！本局玩家完全沒有答錯任何題目，完美掌握課文精髓！
+                    </div>
+                `;
+            } else {
+                wrongContainer.innerHTML = gameState.wrongQuestions.map((item, i) => `
+                    <div class="p-3 rounded-lg bg-paper border border-stone-300 text-xs sm:text-sm">
+                        <div class="font-bold text-ink mb-1">${i + 1}. ${item.q}</div>
+                        <div class="text-jade font-bold mb-0.5">✔ 正確解答：${item.correctAnswer}</div>
+                        <div class="text-inkLight text-xs">${item.explain}</div>
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+</html>
